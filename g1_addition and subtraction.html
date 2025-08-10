@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Quest: Jungle Adventure!</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One:wght@400&family=Nunito:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #4ade80 0%, #22c55e 50%, #16a34a 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        .game-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .title {
+            font-family: 'Fredoka One', cursive;
+            font-size: 3rem;
+            color: #fbbf24;
+            text-shadow: 3px 3px 0px #d97706, 6px 6px 10px rgba(0,0,0,0.3);
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #065f46;
+            font-weight: 600;
+        }
+        
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.9);
+            padding: 15px 25px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        .score-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            color: #065f46;
+        }
+        
+        .game-area {
+            background: rgba(255,255,255,0.95);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .jungle-scene {
+            position: relative;
+            min-height: 400px;
+            background: linear-gradient(to bottom, #87ceeb 0%, #98fb98 30%, #228b22 100%);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .animal {
+            position: absolute;
+            font-size: 6rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            animation: float 3s ease-in-out infinite;
+            text-shadow: 3px 3px 10px rgba(0,0,0,0.3);
+            z-index: 10;
+        }
+        
+        .animal:hover {
+            transform: scale(1.3);
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .monkey { top: 20px; left: 50px; animation-delay: 0s; }
+        .parrot { top: 30px; right: 80px; animation-delay: 1s; }
+        .elephant { bottom: 20px; left: 100px; animation-delay: 2s; }
+        .tiger { bottom: 30px; right: 120px; animation-delay: 0.5s; }
+        
+        .problem-area {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .problem-text {
+            font-size: 2rem;
+            color: #065f46;
+            font-weight: 700;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #fef3c7;
+            border-radius: 15px;
+            border: 3px solid #f59e0b;
+        }
+        
+        .math-equation {
+            font-size: 3rem;
+            color: #dc2626;
+            font-weight: 800;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .counters-area {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .counter {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .banana { background: #fbbf24; }
+        .coconut { background: #a3a3a3; }
+        .star { background: #fbbf24; color: white; }
+        
+        .counter:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .counter.selected {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px #3b82f6;
+        }
+        
+        .answer-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .answer-btn {
+            padding: 15px 30px;
+            font-size: 2rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #3b82f6;
+            color: white;
+            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.3);
+        }
+        
+        .answer-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .answer-btn.correct {
+            background: #10b981;
+            animation: celebrate 0.6s ease;
+        }
+        
+        .answer-btn.wrong {
+            background: #ef4444;
+            animation: shake 0.6s ease;
+        }
+        
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .feedback {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 15px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .feedback.show {
+            opacity: 1;
+        }
+        
+        .feedback.correct {
+            background: #d1fae5;
+            color: #065f46;
+            border: 2px solid #10b981;
+        }
+        
+        .feedback.wrong {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 2px solid #ef4444;
+        }
+        
+        .next-btn {
+            display: block;
+            margin: 30px auto;
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: #f59e0b;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+        }
+        
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(245, 158, 11, 0.4);
+        }
+        
+        .treasure-chest {
+            position: absolute;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            font-size: 4rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        .treasure-chest:hover {
+            transform: translateY(-50%) scale(1.1);
+        }
+        
+        .clouds {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+            height: 100px;
+            pointer-events: none;
+        }
+        
+        .cloud {
+            position: absolute;
+            color: white;
+            font-size: 2rem;
+            opacity: 0.7;
+            animation: drift 20s linear infinite;
+        }
+        
+        @keyframes drift {
+            from { transform: translateX(-100px); }
+            to { transform: translateX(calc(100vw + 100px)); }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        @media (max-width: 768px) {
+            .title { font-size: 2rem; }
+            .game-area { padding: 20px; }
+            .problem-text { font-size: 1.5rem; }
+            .math-equation { font-size: 2rem; }
+            .answer-btn { padding: 12px 20px; font-size: 1.5rem; }
+            .counter { width: 50px; height: 50px; font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="header">
+            <h1 class="title">🌴 Math Quest: Jungle Adventure! 🧮</h1>
+            <p class="subtitle">Help the jungle animals find the treasure!</p>
+        </div>
+        
+        <div class="score-board">
+            <div class="score-item">
+                <span>🏆</span>
+                <span>Score: <span id="score">0</span></span>
+            </div>
+            <div class="score-item">
+                <span>⭐</span>
+                <span>Level: <span id="level">1</span></span>
+            </div>
+            <div class="score-item">
+                <span>💎</span>
+                <span>Treasures: <span id="treasures">0</span></span>
+            </div>
+            <div class="score-item">
+                <button id="musicBtn" onclick="toggleMusic()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; padding: 5px;">🎵</button>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        
+        <div class="game-area">
+            <div class="jungle-scene">
+                <div class="clouds">
+                    <div class="cloud" style="top: 20px; animation-delay: 0s;">☁️</div>
+                    <div class="cloud" style="top: 40px; animation-delay: 5s;">☁️</div>
+                    <div class="cloud" style="top: 10px; animation-delay: 10s;">☁️</div>
+                </div>
+                
+                <div class="animal monkey">🐒</div>
+                <div class="animal parrot">🦜</div>
+                <div class="animal elephant">🐘</div>
+                <div class="animal tiger">🐅</div>
+                <div class="treasure-chest" onclick="openTreasure()">📦</div>
+            </div>
+            
+            <div class="problem-area">
+                <div class="problem-text" id="problemText">
+                    🐒 The monkey found some bananas! Help count them all!
+                </div>
+                <div class="math-equation" id="mathEquation">3 + 2 = ?</div>
+                
+                <div class="counters-area" id="countersArea">
+                    <div class="counter banana">🍌</div>
+                    <div class="counter banana">🍌</div>
+                    <div class="counter banana">🍌</div>
+                    <div class="counter banana">🍌</div>
+                    <div class="counter banana">🍌</div>
+                </div>
+                
+                <div class="answer-buttons" id="answerButtons">
+                    <button class="answer-btn" onclick="checkAnswer(4)">4</button>
+                    <button class="answer-btn" onclick="checkAnswer(5)">5</button>
+                    <button class="answer-btn" onclick="checkAnswer(6)">6</button>
+                </div>
+                
+                <div class="feedback" id="feedback"></div>
+                <button class="next-btn" id="nextBtn" onclick="nextProblem()" style="display: none;">Next Adventure! 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 1;
+        let score = 0;
+        let treasures = 0;
+        let currentAnswer = 5;
+        let problemsCompleted = 0;
+        
+        const problems = [
+            {
+                story: "🐒 The monkey found some bananas! Help count them all!",
+                equation: "3 + 2 = ?",
+                answer: 5,
+                counters: "🍌",
+                count: 5,
+                options: [4, 5, 6]
+            },
+            {
+                story: "🦜 The parrot dropped some coconuts! How many are left?",
+                equation: "7 - 3 = ?",
+                answer: 4,
+                counters: "🥥",
+                count: 4,
+                options: [3, 4, 5]
+            },
+            {
+                story: "🐘 The elephant collected stars! Count them together!",
+                equation: "4 + 3 = ?",
+                answer: 7,
+                counters: "⭐",
+                count: 7,
+                options: [6, 7, 8]
+            },
+            {
+                story: "🐅 The tiger found gems but lost some! How many remain?",
+                equation: "8 - 2 = ?",
+                answer: 6,
+                counters: "💎",
+                count: 6,
+                options: [5, 6, 7]
+            },
+            {
+                story: "🐒 More monkeys joined! Count all the bananas now!",
+                equation: "5 + 4 = ?",
+                answer: 9,
+                counters: "🍌",
+                count: 9,
+                options: [8, 9, 10]
+            }
+        ];
+        
+        function loadProblem(index) {
+            const problem = problems[index % problems.length];
+            currentAnswer = problem.answer;
+            
+            document.getElementById('problemText').textContent = problem.story;
+            document.getElementById('mathEquation').textContent = problem.equation;
+            
+            // Update counters
+            const countersArea = document.getElementById('countersArea');
+            countersArea.innerHTML = '';
+            for (let i = 0; i < problem.count; i++) {
+                const counter = document.createElement('div');
+                counter.className = 'counter';
+                counter.textContent = problem.counters;
+                counter.onclick = () => counter.classList.toggle('selected');
+                countersArea.appendChild(counter);
+            }
+            
+            // Update answer buttons
+            const answerButtons = document.getElementById('answerButtons');
+            answerButtons.innerHTML = '';
+            problem.options.forEach(option => {
+                const button = document.createElement('button');
+                button.className = 'answer-btn';
+                button.textContent = option;
+                button.onclick = () => checkAnswer(option);
+                answerButtons.appendChild(button);
+            });
+            
+            // Reset feedback and next button
+            document.getElementById('feedback').className = 'feedback';
+            document.getElementById('nextBtn').style.display = 'none';
+        }
+        
+        function checkAnswer(selectedAnswer) {
+            const feedback = document.getElementById('feedback');
+            const buttons = document.querySelectorAll('.answer-btn');
+            
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (parseInt(btn.textContent) === currentAnswer) {
+                    btn.classList.add('correct');
+                } else if (parseInt(btn.textContent) === selectedAnswer && selectedAnswer !== currentAnswer) {
+                    btn.classList.add('wrong');
+                }
+            });
+            
+            if (selectedAnswer === currentAnswer) {
+                feedback.textContent = "🎉 Fantastic! You're a math hero! 🌟";
+                feedback.className = 'feedback correct show';
+                score += 10;
+                updateScore();
+                celebrateSuccess();
+                playSuccessSound();
+            } else {
+                feedback.textContent = "🤔 Oops! Try counting again! You can do it! 💪";
+                feedback.className = 'feedback wrong show';
+            }
+            
+            document.getElementById('nextBtn').style.display = 'block';
+        }
+        
+        function nextProblem() {
+            problemsCompleted++;
+            
+            if (problemsCompleted % 5 === 0) {
+                currentLevel++;
+                treasures++;
+                updateScore();
+                showLevelUp();
+            }
+            
+            // Reset button states
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => {
+                btn.disabled = false;
+                btn.classList.remove('correct', 'wrong');
+            });
+            
+            loadProblem(problemsCompleted);
+            updateProgress();
+        }
+        
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('level').textContent = currentLevel;
+            document.getElementById('treasures').textContent = treasures;
+        }
+        
+        function updateProgress() {
+            const progress = (problemsCompleted % 5) * 20;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+        
+        function celebrateSuccess() {
+            // Add sparkle effect
+            const gameArea = document.querySelector('.game-area');
+            for (let i = 0; i < 10; i++) {
+                setTimeout(() => {
+                    const sparkle = document.createElement('div');
+                    sparkle.textContent = '✨';
+                    sparkle.style.position = 'absolute';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    sparkle.style.fontSize = '2rem';
+                    sparkle.style.pointerEvents = 'none';
+                    sparkle.style.animation = 'bounce 1s ease-out forwards';
+                    gameArea.appendChild(sparkle);
+                    
+                    setTimeout(() => sparkle.remove(), 1000);
+                }, i * 100);
+            }
+        }
+        
+        function showLevelUp() {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = `🏆 Level Up! You found a treasure chest! 💰`;
+            feedback.className = 'feedback correct show';
+            
+            // Animate treasure chest
+            const chest = document.querySelector('.treasure-chest');
+            chest.style.animation = 'celebrate 1s ease infinite';
+            setTimeout(() => {
+                chest.style.animation = '';
+            }, 3000);
+            
+            // Play level up fanfare
+            playLevelUpSound();
+        }
+        
+        function openTreasure() {
+            alert('🎉 Amazing work, Math Explorer! You\'re doing fantastic! Keep solving to unlock more treasures! 🏴‍☠️💎');
+        }
+        
+        // Add click effects to animals
+        document.querySelectorAll('.animal').forEach(animal => {
+            animal.addEventListener('click', function() {
+                this.style.animation = 'celebrate 0.6s ease';
+                setTimeout(() => {
+                    this.style.animation = 'float 3s ease-in-out infinite';
+                }, 600);
+            });
+        });
+        
+        // Enhanced Music functionality
+        let musicPlaying = false;
+        let audioContext;
+        let musicInterval;
+        let drumInterval;
+        let bassInterval;
+        
+        function createAdventureMusic() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            
+            // Main melody - Catchy adventure theme
+            const mainMelody = [
+                523.25, 659.25, 783.99, 659.25, 523.25, 587.33, 698.46, 587.33, // C-E-G-E-C-D-F-D
+                523.25, 659.25, 880.00, 783.99, 698.46, 659.25, 587.33, 523.25  // C-E-A-G-F-E-D-C
+            ];
+            
+            // Bass line for rhythm
+            const bassLine = [261.63, 329.63, 392.00, 329.63]; // C-E-G-E (lower octave)
+            
+            // Drum beats (using noise)
+            const drumPattern = [1, 0, 1, 0, 1, 1, 0, 1]; // Kick pattern
+            
+            let melodyIndex = 0;
+            let bassIndex = 0;
+            let drumIndex = 0;
+            
+            // Play main melody
+            function playMelody() {
+                if (!musicPlaying) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                const filterNode = audioContext.createBiquadFilter();
+                
+                oscillator.connect(filterNode);
+                filterNode.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(mainMelody[melodyIndex], audioContext.currentTime);
+                oscillator.type = 'square';
+                
+                filterNode.type = 'lowpass';
+                filterNode.frequency.setValueAtTime(2000, audioContext.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.15, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.4);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.4);
+                
+                melodyIndex = (melodyIndex + 1) % mainMelody.length;
+            }
+            
+            // Play bass line
+            function playBass() {
+                if (!musicPlaying) return;
+                
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.setValueAtTime(bassLine[bassIndex], audioContext.currentTime);
+                oscillator.type = 'sawtooth';
+                
+                gainNode.gain.setValueAtTime(0.08, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.8);
+                
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + 0.8);
+                
+                bassIndex = (bassIndex + 1) % bassLine.length;
+            }
+            
+            // Play drum beats
+            function playDrum() {
+                if (!musicPlaying) return;
+                
+                if (drumPattern[drumIndex]) {
+                    // Create noise for drum sound
+                    const bufferSize = audioContext.sampleRate * 0.1;
+                    const buffer = audioContext.createBuffer(1, bufferSize, audioContext.sampleRate);
+                    const output = buffer.getChannelData(0);
+                    
+                    for (let i = 0; i < bufferSize; i++) {
+                        output[i] = Math.random() * 2 - 1;
+                    }
+                    
+                    const noise = audioContext.createBufferSource();
+                    const gainNode = audioContext.createGain();
+                    const filterNode = audioContext.createBiquadFilter();
+                    
+                    noise.buffer = buffer;
+                    noise.connect(filterNode);
+                    filterNode.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    filterNode.type = 'lowpass';
+                    filterNode.frequency.setValueAtTime(200, audioContext.currentTime);
+                    
+                    gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                    
+                    noise.start();
+                    noise.stop(audioContext.currentTime + 0.1);
+                }
+                
+                drumIndex = (drumIndex + 1) % drumPattern.length;
+            }
+            
+            // Start all musical elements
+            musicInterval = setInterval(playMelody, 500);
+            bassInterval = setInterval(playBass, 1000);
+            drumInterval = setInterval(playDrum, 250);
+        }
+        
+        // Play success sound effect
+        function playSuccessSound() {
+            if (!audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            // Happy ascending notes
+            oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime);
+            oscillator.frequency.setValueAtTime(659.25, audioContext.currentTime + 0.1);
+            oscillator.frequency.setValueAtTime(783.99, audioContext.currentTime + 0.2);
+            oscillator.frequency.setValueAtTime(1046.50, audioContext.currentTime + 0.3);
+            
+            oscillator.type = 'sine';
+            gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + 0.5);
+        }
+        
+        // Play level up fanfare
+        function playLevelUpSound() {
+            if (!audioContext) return;
+            
+            const frequencies = [523.25, 659.25, 783.99, 1046.50, 1318.51]; // C-E-G-C-E
+            
+            frequencies.forEach((freq, index) => {
+                setTimeout(() => {
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+                    oscillator.type = 'triangle';
+                    
+                    gainNode.gain.setValueAtTime(0.25, audioContext.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.6);
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.6);
+                }, index * 100);
+            });
+        }
+        
+        function toggleMusic() {
+            const musicBtn = document.getElementById('musicBtn');
+            
+            if (!musicPlaying) {
+                musicPlaying = true;
+                musicBtn.textContent = '🔇';
+                musicBtn.title = 'Turn off music';
+                createAdventureMusic();
+            } else {
+                musicPlaying = false;
+                musicBtn.textContent = '🎵';
+                musicBtn.title = 'Turn on music';
+                
+                // Stop all music intervals
+                if (musicInterval) clearInterval(musicInterval);
+                if (bassInterval) clearInterval(bassInterval);
+                if (drumInterval) clearInterval(drumInterval);
+            }
+        }
+        
+        // Initialize the game
+        loadProblem(0);
+        updateProgress();
+        
+        // Add welcome message about music
+        setTimeout(() => {
+            alert('🎵 Welcome to Math Quest! Click the music button (🎵) to play exciting adventure music with drums, bass, and catchy melodies that will keep you motivated! 🌴🎶');
+        }, 1000);
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96cde9a9b1e5a9ab',t:'MTc1NDgxMjMzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
